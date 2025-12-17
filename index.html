@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">  
+
+<head>
+  <meta charset="UTF-8">
+  <title>Head-Start Race</title>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+    }
+
+    canvas {
+      border: 2px solid black;
+      background-color: #f5f5f5;
+      margin-top: 20px;
+    }
+  </style>
+</head>
+<body>
+
+<h2>Head-Start Race – Static View</h2>
+<p>Turtle (yellow) vs Human (red)</p>
+
+<canvas id="raceCanvas" width="800" height="200"></canvas>
+<br><br>
+<button onclick="startRace()">Start</button>
+<button onclick="resetRace()">Reset</button>
+
+
+<script>
+  const canvas = document.getElementById("raceCanvas");
+  const ctx = canvas.getContext("2d");
+
+  const trackStart = 50;
+  const trackLengthPx = 700;
+  const finishKm = 1.0;
+
+  // Physics
+  const vTurtle = 0.2; // km/h
+  const vHuman = 20;   // km/h
+  const dt = 0.0005;
+
+  // Initial positions
+  let xTurtle, xHuman;
+  let running = false;
+
+  function resetRace() {
+    xTurtle = 0.98;
+    xHuman = 0.0;
+    running = false;
+    drawScene();
+  }
+
+  function drawScene() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    // Finish line
+    ctx.beginPath();
+    ctx.moveTo(trackStart + trackLengthPx, 20);
+    ctx.lineTo(trackStart + trackLengthPx, 180);
+    ctx.setLineDash([10, 5]);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Turtle
+    ctx.beginPath();
+    ctx.arc(trackStart + xTurtle * trackLengthPx, 70, 12, 0, 2 * Math.PI);
+    ctx.fillStyle = "yellow";
+    ctx.fill();
+    ctx.stroke();
+
+    // Human
+    ctx.beginPath();
+    ctx.arc(trackStart + xHuman * trackLengthPx, 130, 12, 0, 2 * Math.PI);
+    ctx.fillStyle = "red";
+    ctx.fill();
+    ctx.stroke();
+  }
+
+  function update() {
+    if (!running) return;
+
+    if (xTurtle < finishKm) xTurtle += vTurtle * dt;
+    if (xHuman < finishKm) xHuman += vHuman * dt;
+
+    drawScene();
+
+    if (xTurtle < finishKm && xHuman < finishKm) {
+      requestAnimationFrame(update);
+    } else {
+      running = false;
+    }
+  }
+
+  function startRace() {
+    if (!running) {
+      running = true;
+      update();
+    }
+  }
+
+  resetRace();
+</script>
+<p id="info"></p>
+
+
+</body>
+</html>
